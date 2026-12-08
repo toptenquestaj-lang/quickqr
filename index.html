@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10231d">
+<title>QuickQR — Free QR & Print Studio</title>
+<style>
+:root{--ink:#14251f;--muted:#65756e;--green:#176b4a;--lime:#c9f36a;--paper:#f5f7f2;--line:#dce5dc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{width:min(100% - 28px,1050px);margin:auto}
+header{padding:19px 0;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.logo{font-weight:900;font-size:23px;letter-spacing:-.8px}.logo span{color:var(--green)}
+.tag{font-size:12px;color:var(--muted)}
+.hero{background:#10231d;color:white;border-radius:25px;padding:28px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:center;margin:10px 0 22px}
+.eyebrow{color:var(--lime);font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.04;letter-spacing:-1.8px;margin:10px 0}
+.hero p{color:#d0ded6;margin:0;max-width:520px}
+.hero-art{display:flex;justify-content:center;align-items:center;min-height:150px}
+.fakeqr{width:145px;height:145px;background:white;padding:10px;border-radius:14px;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;transform:rotate(5deg);box-shadow:0 15px 40px #0005}
+.fakeqr i{background:#14251f;border-radius:1px}.fakeqr i:nth-child(3n),.fakeqr i:nth-child(7n){background:#fff}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 5px 20px #183a2510}
+h2{font-size:20px;margin:0 0 5px;letter-spacing:-.4px}.hint{color:var(--muted);font-size:13px;margin:0 0 17px}
+label{display:block;font-size:13px;font-weight:750;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #ccd8cf;border-radius:11px;padding:12px 13px;background:#fff;color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4a18}
+textarea{min-height:78px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.primary{background:var(--green);color:white}.light{background:#edf4ed;color:var(--green);border:1px solid var(--line)}.dark{background:#10231d;color:white}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.actions .btn{flex:1}
+.output{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:280px;justify-content:center;background:#f7faf6;border:1px dashed #cbd9cd;border-radius:16px;padding:18px}
+#qrcode{min-height:190px;display:flex;align-items:center;justify-content:center}
+#qrcode canvas,#qrcode img{max-width:100%;height:auto!important}
+.placeholder{color:#829087;font-size:13px;max-width:220px}
+.small{font-size:12px;color:var(--muted)}
+.templates{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.template{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left;cursor:pointer}
+.template b{display:block;font-size:13px}.template span{font-size:12px;color:var(--muted)}
+.template.active{border:2px solid var(--green);background:#f1f8f1;padding:11px}
+.print-card{display:none}
+footer{padding:25px 0 38px;color:var(--muted);font-size:12px;text-align:center}
+.notice{margin-top:16px;background:#f0f6e9;border:1px solid #dbe8c8;color:#405438;padding:12px;border-radius:12px;font-size:12px}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding:23px}.hero-art{min-height:90px}.fakeqr{width:105px;height:105px}.layout{grid-template-columns:1fr}.tag{display:none}.panel{padding:17px}}
+@media print{
+ @page{size:A5 portrait;margin:10mm}
+ body{background:#fff}.wrap,header,.hero,.layout,footer{display:none!important}
+ .print-card{display:flex!important;min-height:180mm;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12mm;color:#14251f}
+ .print-card .brandline{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#176b4a}
+ .print-card h1{font-size:30pt;letter-spacing:-1px;margin:12mm 0 5mm}
+ .print-card p{font-size:15pt;max-width:125mm;margin:0 0 10mm}
+ .print-card #printqr{padding:6mm;border:1px solid #ddd;border-radius:5mm}
+ .print-card #printqr canvas,.print-card #printqr img{width:65mm!important;height:65mm!important}
+ .print-card .foot{font-size:10pt;color:#65756e;margin-top:10mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Quick<span>QR</span></div><div class="tag">Free QR codes · Ready-to-print business signs</div></header>
+<section class="hero">
+ <div><div class="eyebrow">Scan. Connect. Grow.</div><h1>Make a QR code.<br>Make it useful.</h1><p>Create QR codes for links, WhatsApp, Wi-Fi and text. Turn them into simple signs you can print for your shop, café or event.</p></div>
+ <div class="hero-art" aria-hidden="true"><div class="fakeqr" id="decorqr"></div></div>
+</section>
+<div class="layout">
+<section class="panel">
+ <h2>1. Create your QR code</h2><p class="hint">Choose what people should see when they scan it.</p>
+ <label for="kind">QR code type</label>
+ <select id="kind">
+  <option value="url">Website link</option><option value="wa">WhatsApp chat</option><option value="wifi">Wi-Fi access</option><option value="text">Plain text</option>
+ </select>
+ <div id="urlFields"><label for="url">Website URL</label><input id="url" type="url" placeholder="https://example.com"></div>
+ <div id="waFields" hidden>
+  <label for="phone">WhatsApp number (with country code)</label><input id="phone" inputmode="tel" placeholder="919876543210">
+  <label for="message">Optional first message</label><input id="message" placeholder="Hello, I would like to know more">
+ </div>
+ <div id="wifiFields" hidden>
+  <label for="ssid">Wi-Fi network name</label><input id="ssid" placeholder="My shop Wi-Fi">
+  <label for="password">Wi-Fi password</label><input id="password" placeholder="Password">
+  <label for="security">Security</label><select id="security"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select>
+ </div>
+ <div id="textFields" hidden><label for="plain">Text to encode</label><textarea id="plain" placeholder="Enter your message"></textarea></div>
+ <label for="caption">Sign headline</label><input id="caption" value="SCAN HERE">
+ <div class="actions"><button class="btn primary" id="generate">Generate QR</button><button class="btn light" id="reset" type="button">Clear</button></div>
+ <div class="notice">Privacy: QR content is generated in your browser using a QR library. Avoid encoding passwords or sensitive personal information on public signs.</div>
+</section>
+<section class="panel">
+ <h2>2. Preview & download</h2><p class="hint">Scan-test your QR before printing or sharing it.</p>
+ <div class="output"><div id="qrcode"><div class="placeholder">Your QR code will appear here.</div></div><b id="previewCaption">SCAN HERE</b><div class="small" id="status">No QR code generated yet</div></div>
+ <div class="actions"><button class="btn dark" id="download" disabled>Download PNG</button><button class="btn light" id="print" disabled>Print sign</button></div>
+ <p class="small" style="margin:12px 0 0">This creates a static QR code. If you change its destination later, you must generate and distribute a new code.</p>
+</section>
+</div>
+<section class="panel" style="margin-top:18px">
+ <h2>3. Choose a ready-made sign style</h2><p class="hint">Pick a sign headline, then generate your code and print the page.</p>
+ <div class="templates">
+  <button class="template active" data-title="SCAN TO CHAT ON WHATSAPP"><b>WhatsApp contact</b><span>For shops and services</span></button>
+  <button class="template" data-title="SCAN TO VIEW OUR MENU"><b>Restaurant menu</b><span>For cafés and restaurants</span></button>
+  <button class="template" data-title="SCAN TO CONNECT TO WI-FI"><b>Guest Wi-Fi</b><span>For shops and waiting areas</span></button>
+  <button class="template" data-title="SCAN TO VISIT OUR WEBSITE"><b>Visit our website</b><span>For business counters</span></button>
+ </div>
+</section>
+<footer>QuickQR · Free static QR generator. No account required.</footer>
+</div>
+<div class="print-card"><div class="brandline">QuickQR printable sign</div><h1 id="printTitle">SCAN HERE</h1><div id="printqr"></div><p id="printDescription">Scan this code using your phone camera.</p><div class="foot">Thank you for visiting</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let currentText="", qr=null, printQr=null;
+const fields={url:$("urlFields"),wa:$("waFields"),wifi:$("wifiFields"),text:$("textFields")};
+function showFields(){Object.values(fields).forEach(x=>x.hidden=true);fields[$("kind").value].hidden=false;}
+$("kind").addEventListener("change",showFields);
+function payload(){
+ const type=$("kind").value;
+ if(type==="url"){let v=$("url").value.trim();if(!/^https?:\/\//i.test(v))throw Error("Enter a complete link starting with https://");return v;}
+ if(type==="wa"){let p=$("phone").value.replace(/\D/g,"");if(p.length<8)throw Error("Enter a WhatsApp number with country code.");let m=$("message").value.trim();return "https://wa.me/"+p+(m?"?text="+encodeURIComponent(m):"");}
+ if(type==="wifi"){let s=$("ssid").value;if(!s)throw Error("Enter the Wi-Fi network name.");let sec=$("security").value;let pass=sec==="nopass"?"":$("password").value;if(sec!=="nopass"&&!pass)throw Error("Enter the Wi-Fi password.");const esc=x=>x.replace(/([\\;,:"])/g,"\\$1");return "WIFI:T:"+sec+";S:"+esc(s)+";P:"+esc(pass)+";;";}
+ let t=$("plain").value.trim();if(!t)throw Error("Enter some text.");return t;
+}
+function render(target,value,size){target.innerHTML="";return new QRCode(target,{text:value,width:size,height:size,colorDark:"#14251f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});}
+function generate(){
+ try{
+  if(!window.QRCode)throw Error("QR library did not load. Check your internet connection and reload.");
+  currentText=payload();qr=render($("qrcode"),currentText,190);
+  $("previewCaption").textContent=$("caption").value.trim()||"SCAN HERE";
+  $("printTitle").textContent=$("caption").value.trim()||"SCAN HERE";
+  $("status").textContent="QR ready — scan it with your phone camera.";
+  $("download").disabled=false;$("print").disabled=false;
+  $("printqr").innerHTML="";printQr=render($("printqr"),currentText,260);
+ }catch(e){alert(e.message);}
+}
+$("generate").addEventListener("click",generate);
+$("caption").addEventListener("input",()=>{$("previewCaption").textContent=$("caption").value||"SCAN HERE";$("printTitle").textContent=$("caption").value||"SCAN HERE";});
+$("download").addEventListener("click",()=>{
+ const canvas=$("qrcode").querySelector("canvas");
+ if(!canvas){alert("Generate a QR code first.");return;}
+ const a=document.createElement("a");a.download="quickqr-code.png";a.href=canvas.toDataURL("image/png");a.click();
+});
+$("print").addEventListener("click",()=>{if(!currentText)return;window.print();});
+$("reset").addEventListener("click",()=>{
+ ["url","phone","message","ssid","password","plain"].forEach(id=>$(id).value="");
+ $("caption").value="SCAN HERE";$("qrcode").innerHTML='<div class="placeholder">Your QR code will appear here.</div>';$("printqr").innerHTML="";
+ $("status").textContent="No QR code generated yet";$("download").disabled=true;$("print").disabled=true;currentText="";
+});
+document.querySelectorAll(".template").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".template").forEach(b=>b.classList.remove("active"));btn.classList.add("active");$("caption").value=btn.dataset.title;$("previewCaption").textContent=btn.dataset.title;$("printTitle").textContent=btn.dataset.title;
+}));
+for(let i=0;i<81;i++){let d=document.createElement("i");$("decorqr").appendChild(d);}
+</script>
+</body></html>
